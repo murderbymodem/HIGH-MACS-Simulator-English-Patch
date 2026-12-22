@@ -362,8 +362,42 @@ def apply(game):
     for rel, d in out.items():
         write(local(game, rel), d)
     print("Done. Start the game as usual.")
-    print("Want it in your Steam library? Close Steam and run %s."
-          % ("add_to_steam_windows.bat" if os.name == "nt" else "./add_to_steam_linux.sh"))
+
+
+def offer_steam(game):
+    """Ask whether to add the game to Steam too. The patch is already done here,
+    so nothing that goes wrong in this step counts as a failure."""
+    script = "add_to_steam_windows.bat" if os.name == "nt" else "./add_to_steam_linux.sh"
+    later = "You can add the game to Steam later with " + script
+    if not (sys.stdin and sys.stdin.isatty()):
+        print(later)
+        return
+    sys.modules.setdefault("patch_english", sys.modules[__name__])
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    try:
+        import add_to_steam as steam
+        if not steam.can_add(game):              # no Steam, or already in the library
+            return
+        ask = "\nAdd the game to your Steam library as well, with artwork? [y/n] "
+        while True:
+            answer = input(ask).strip().lower()
+            if answer in ("n", "no"):
+                print(later)
+                return
+            if answer in ("y", "yes"):
+                break
+        while steam.steam_running():
+            print("\nSteam is running. Close it completely first (Steam > Exit).")
+            if input("Press Enter when it is closed, or type n to skip: ").strip().lower() in ("n", "no"):
+                print(later)
+                return
+        print()
+        steam.add(game)
+    except (EOFError, KeyboardInterrupt):
+        print("\n" + later)
+    except (PatchError, OSError, ValueError, ImportError) as e:
+        print("\nThe translation is installed, but the game could not be added to Steam:\n%s" % e)
 
 
 def main():
@@ -377,7 +411,11 @@ def main():
     args = [a for a in args if a != "--restore"]
     try:
         game = find_game(args[0] if args else None)
-        restore(game) if undo else apply(game)
+        if undo:
+            restore(game)
+        else:
+            apply(game)
+            offer_steam(game)
     except (PatchError, OSError) as e:
         print("\nERROR: %s" % e)
         return 1

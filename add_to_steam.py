@@ -415,9 +415,24 @@ def run(o):
                   "to its folder:  flatpak override --user --filesystem=\"%s\" com.valvesoftware.Steam" % game)
 
 
-def main():
-    if hasattr(sys.stdout, "reconfigure"):
-        sys.stdout.reconfigure(errors="replace")
+def can_add(game):
+    """True if Steam is here and the game is not in its library yet."""
+    try:
+        steam = find_steam(None)
+        path = os.path.join(steam, "userdata", find_user(steam, None), "config", "shortcuts.vdf")
+        if not os.path.isfile(path) or not os.path.getsize(path):
+            return True
+        games = get(bin_parse(read(path)), b"shortcuts")
+        return not (games and find_entry(games[2], os.path.join(game, "high_macs_sim.exe")))
+    except (PatchError, OSError):
+        return False
+
+
+def add(game):
+    run(parser().parse_args([game]))
+
+
+def parser():
     a = argparse.ArgumentParser(description="Add HIGH-MACS Simulator to your Steam library, with artwork.")
     a.add_argument("game", nargs="?", metavar="GAME_FOLDER")
     a.add_argument("--proton", metavar="NAME", help="Linux: Proton version to use")
@@ -426,8 +441,14 @@ def main():
     a.add_argument("--user", metavar="ID", help='Steam account folder name in "userdata"')
     a.add_argument("--steam", metavar="FOLDER", help="where Steam is installed")
     a.add_argument("--remove", action="store_true", help="take the game out of the library again")
+    return a
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
     try:
-        run(a.parse_args())
+        run(parser().parse_args())
     except (PatchError, OSError) as e:
         print("\nERROR: %s" % e)
         return 1
