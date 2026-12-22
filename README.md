@@ -2,9 +2,15 @@
 
 An unofficial English translation patch for **HIGH-MACS Simulator v1.0.5**, a free Japanese 3D mech combat game for Windows.
 
+![HIGH-MACS Simulator main menu](screenshots/main-menu.png)
+
 It translates the menus, briefings, maps, mission dialogue, cockpit hints, radio messages, results, medals and endings. The voices stay in Japanese, as do the staff names in the end credits and the game's own `readme.txt`.
 
 The patch works on Windows and Linux, and has been played on Linux through Proton.
+
+![Mission 2 briefing in English, explaining that Russia has moved to re-annex Ukraine and that the APC is sending forces to Kharkov](screenshots/mission-02-briefing.png)
+
+*The translated Mission 2 briefing.*
 
 ## Get the game
 
@@ -20,7 +26,7 @@ The patch only works with v1.0.5.
 You need Python 3.6 or newer. Most Linux systems already have it. On Windows, get it from [python.org](https://www.python.org/downloads/).
 
 1. Download the game and unzip it.
-2. Download `HIGH-MACS-English-Patch-v1.0.zip` from the [Releases page](https://github.com/murderbymodem/HIGH-MACS-Simulator-English-Patch/releases) and unzip it. If no release is listed yet, use **Code → Download ZIP** on this page instead.
+2. Download `HIGH-MACS-English-Patch-v1.0.zip` from the [Releases page](https://github.com/murderbymodem/HIGH-MACS-Simulator-English-Patch/releases) and unzip it. If that file isn't listed there, use **Code → Download ZIP** on this page instead.
 3. Put the unzipped patch folder inside the game folder, next to `high_macs_sim.exe`.
 4. Run the patcher:
    - **Windows:** double-click `patch_windows.bat`.
@@ -77,4 +83,4 @@ The official site states that the game is the work of a private group and has no
 
 ## License
 
-The [MIT License](LICENSE) covers the patcher and the translation only. It does not cover the game or its artwork. The game's authors do not allow it to be redistributed, so please link to the official website rather than sharing the game or a patched copy.
+The [MIT License](LICENSE) covers the patcher and the translation only. It does not cover the game, its artwork or the screenshots. The game's authors do not allow it to be redistributed, so please link to the official website rather than sharing the game or a patched copy.
