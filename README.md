@@ -71,7 +71,7 @@ If the right stick's axes are swapped on an Xbox-type controller, use **ADJUST R
 
 ## Credits
 
-HIGH-MACS Simulator was made by **Grape** and the **#GG_sim project**, who hold the copyright to the game. All credit for the game goes to them.
+HIGH-MACS Simulator is a free fan-made game based on *Gungriffon*. It was made by **Grape** and the **#GG_sim project**, and all credit for it goes to them.
 
 - Official website: https://ggsim.grape-vine.jp/
 - Grape on X: https://x.com/grape2004
