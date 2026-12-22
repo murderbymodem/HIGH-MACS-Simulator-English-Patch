@@ -362,6 +362,8 @@ def apply(game):
     for rel, d in out.items():
         write(local(game, rel), d)
     print("Done. Start the game as usual.")
+    print("Want it in your Steam library? Close Steam and run %s."
+          % ("add_to_steam_windows.bat" if os.name == "nt" else "./add_to_steam_linux.sh"))
 
 
 def main():
