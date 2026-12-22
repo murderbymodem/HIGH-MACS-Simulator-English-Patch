@@ -25,7 +25,7 @@ The patch only works with v1.0.5f.
 You need Python 3.6 or newer. Most Linux systems already have it. On Windows, get it from [python.org](https://www.python.org/downloads/).
 
 1. Download the game and unzip it.
-2. Download `HIGH-MACS-English-Patch-v1.1.zip` from the [Releases page](https://github.com/murderbymodem/HIGH-MACS-Simulator-English-Patch/releases) and unzip it. If that file isn't listed there, use **Code → Download ZIP** on this page instead.
+2. Download **[HIGH-MACS-English-Patch-v1.1.zip](https://github.com/murderbymodem/HIGH-MACS-Simulator-English-Patch/releases/download/v1.1/HIGH-MACS-English-Patch-v1.1.zip)** and unzip it.
 3. Put the unzipped patch folder inside the game folder, next to `high_macs_sim.exe`.
 4. Run the patcher:
    - **Windows:** double-click `patch_windows.bat`.
