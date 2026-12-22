@@ -5,6 +5,9 @@ Usage:  python3 add_to_steam.py [options] [GAME_FOLDER]
 
   --proton NAME   Linux: Proton version to use (see --list-proton)
   --list-proton   Linux: show the Proton versions found
+  --launch-options TEXT
+                  set these launch options ("" for none). By default, on Linux,
+                  the game is run full screen through Gamescope if you have it
   --replace-art   replace library artwork you have already set for the game
   --user ID       Steam account to use (a folder name in Steam's "userdata")
   --steam FOLDER  where Steam is installed, if it is not found by itself
@@ -279,6 +282,34 @@ def list_proton(steam):
     return tools
 
 
+def screen_size(drm="/sys/class/drm"):
+    """Size of the largest connected screen, or 1920x1080 if it can't be read."""
+    best = (0, 0)
+    for d in os.listdir(drm) if os.path.isdir(drm) else []:
+        try:
+            if read(os.path.join(drm, d, "status")).strip() != b"connected":
+                continue
+            # The first mode is the screen's own; handheld screens list it sideways.
+            m = re.match(rb"(\d+)x(\d+)", read(os.path.join(drm, d, "modes")))
+            w, h = sorted(map(int, m.groups()), reverse=True)
+        except (OSError, AttributeError):
+            continue
+        if w * h > best[0] * best[1]:
+            best = (w, h)
+    return best if best[0] else (1920, 1080)
+
+
+def gamescope_options(steam):
+    """The game only opens a tiny window by itself, so run it in Gamescope."""
+    if WINDOWS:
+        return ""
+    if "com.valvesoftware.Steam" in steam or not shutil.which("gamescope"):
+        print("Gamescope:     not found, so the game will run in a small window. After\n"
+              "               installing Gamescope, run this again to play full screen.")
+        return ""
+    return "gamescope -W %d -H %d -f -- %%command%%" % screen_size()
+
+
 def save(path, data, stamp):
     path = os.path.realpath(path)
     if os.path.isfile(path):
@@ -384,9 +415,18 @@ def run(o):
         with open(os.path.join(grid, appid + ".json"), "wb") as f:
             f.write(LOGO_POSITION)
 
+    now = get(entry[2], b"LaunchOptions") if had else None
+    if o.launch_options is not None:
+        launch = os.fsencode(o.launch_options)
+    elif now and now[2]:
+        launch = now[2]                      # never touch options the user has set
+    else:
+        launch = os.fsencode(gamescope_options(steam))
+
     icon = os.fsencode(os.path.join(grid, appid + "_icon.png"))
     if had:
         put(entry[2], 2, b"appid", raw)
+        put(entry[2], 1, b"LaunchOptions", launch)
         it = get(entry[2], b"icon")
         if o.replace_art or not (it and it[2]):
             put(entry[2], 1, b"icon", icon)
@@ -395,7 +435,7 @@ def run(o):
         games.append([0, str(len(games)).encode(), [
             [2, b"appid", raw], [1, b"AppName", NAME.encode()], [1, b"Exe", quoted],
             [1, b"StartDir", os.fsencode('"%s"' % game)], [1, b"icon", icon],
-            [1, b"ShortcutPath", b""], [1, b"LaunchOptions", b""], [2, b"IsHidden", zero],
+            [1, b"ShortcutPath", b""], [1, b"LaunchOptions", launch], [2, b"IsHidden", zero],
             [2, b"AllowDesktopConfig", b"\1\0\0\0"], [2, b"AllowOverlay", b"\1\0\0\0"],
             [2, b"OpenVR", zero], [2, b"Devkit", zero], [1, b"DevkitGameID", b""],
             [2, b"DevkitOverrideAppID", zero], [2, b"LastPlayTime", zero],
@@ -404,12 +444,14 @@ def run(o):
     if tool:
         save(cfg, text.encode("utf-8", "surrogateescape"), stamp)
         print("Proton:        " + tool)
+    if launch:
+        print("Launch option: " + os.fsdecode(launch))
     if kept:
         print("Artwork you had already set was kept. Use --replace-art to replace it.")
-    print("\nDone. " + ("The game was already in your library; its artwork is now set up."
+    print("\nDone. " + ("The game was already in your library; its entry is now set up."
                         if had else "Start Steam and look for %s." % NAME))
     if not WINDOWS:
-        print("To change Proton: right-click the game in Steam > Properties > Compatibility.")
+        print("To change these: right-click the game in Steam > Properties.")
         if "com.valvesoftware.Steam" in steam and not game.startswith(steam):
             print("Your Steam is the Flatpak version. If the game does not start, give Steam access\n"
                   "to its folder:  flatpak override --user --filesystem=\"%s\" com.valvesoftware.Steam" % game)
@@ -437,6 +479,7 @@ def parser():
     a.add_argument("game", nargs="?", metavar="GAME_FOLDER")
     a.add_argument("--proton", metavar="NAME", help="Linux: Proton version to use")
     a.add_argument("--list-proton", action="store_true", help="Linux: show the Proton versions found")
+    a.add_argument("--launch-options", metavar="TEXT", help='set these launch options ("" for none)')
     a.add_argument("--replace-art", action="store_true", help="replace artwork you have already set")
     a.add_argument("--user", metavar="ID", help='Steam account folder name in "userdata"')
     a.add_argument("--steam", metavar="FOLDER", help="where Steam is installed")

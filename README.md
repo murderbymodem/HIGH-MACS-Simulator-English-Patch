@@ -45,6 +45,19 @@ Patching takes about 15 seconds. You can also keep the patch somewhere else and 
 
 The patcher checks the game files first. If one it needs is not the original v1.0.5f version, it stops without changing anything. It does not touch saves or replays.
 
+## Add the game to Steam
+
+*Needs patch v1.2 or newer.*
+
+When patching finishes, the patcher offers to add the game to your Steam library, with a cover, banner, logo and icon. To do it later, close Steam completely, then run `add_to_steam_windows.bat` or `./add_to_steam_linux.sh`.
+
+On Linux, this also sets up:
+
+- **Proton:** your default version if you have chosen one in Steam, otherwise Proton Experimental. To choose another, use `--list-proton` and `--proton NAME`.
+- **Gamescope:** without it, the game opens in a very small window. If you have [Gamescope](https://github.com/ValveSoftware/gamescope) installed, a launch option is added to run the game full screen at your screen's size. If you install Gamescope later, run the script again.
+
+You can change both in Steam under the game's **Properties**. To take the game out of Steam, run the script with `--remove`.
+
 ## Go back to Japanese
 
 Run `restore_windows.bat` or `./restore_linux.sh`. The original files are kept in `japanese_backup` inside the game folder, so don't delete that folder if you may want them back.
