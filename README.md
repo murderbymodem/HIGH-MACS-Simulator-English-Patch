@@ -17,9 +17,8 @@ The patch works on Windows and Linux, and has been played on Linux through Proto
 This repository does not contain the game. Download it from the official website:
 
 - **Official website:** https://ggsim.grape-vine.jp/
-- **Direct download (v1.0.5):** https://ggsim.grape-vine.jp/files/high_macs_sim_v105.zip
 
-The patch only works with v1.0.5.
+The patch only works with v1.0.5f.
 
 ## Install the patch
 
